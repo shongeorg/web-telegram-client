@@ -5,6 +5,7 @@ import UiIcon from './UiIcon.vue'
 import TelegramLogo from './TelegramLogo.vue'
 import type { Profile } from '../telegram/client'
 import {
+  downloadMessageMedia,
   fetchDialogAvatar,
   fetchDialogs,
   fetchMessages,
@@ -22,7 +23,7 @@ import { formatDialogTime } from '../utils/format'
 import { avatarGradient } from '../utils/avatar'
 import { getTheme, toggleTheme, type ThemeName } from '../composables/useTheme'
 import { playSound, unlockAudio, isSoundEnabled, toggleSoundEnabled } from '../utils/sounds'
-import { usePlayerStore, pausePlayer, playSource, seekPlayer, stopPlayer, nextTrack, prevTrack, setVolume, setQueue } from '../stores/player'
+import { usePlayerStore, pausePlayer, playSource, seekPlayer, stopPlayer, nextTrack, prevTrack, setVolume, setQueue, setPlayerResolver, registerSourceUrl } from '../stores/player'
 
 const props = defineProps<{ profile: Profile }>()
 const emit = defineEmits<{ profile: []; 'session-expired': [] }>()
@@ -157,6 +158,16 @@ const drafts = reactive<Record<string, string>>({})
 const chatCache = new Map<string, ChatCacheEntry>()
 const activeScrollTop = ref(0)
 const player = usePlayerStore()
+setPlayerResolver(async (src) => {
+  try {
+    const blob = await downloadMessageMedia(src.peerId, src.messageId)
+    const url = URL.createObjectURL(blob)
+    registerSourceUrl(src.key, url)
+    return url
+  } catch {
+    return null
+  }
+})
 function toggleGlobalPlayer(): void { if(player.playing) pausePlayer(); else if(player.current) void playSource(player.current) }
 function seekGlobalPlayer(e: Event): void { seekPlayer(Number((e.target as HTMLInputElement).value)) }
 function closeGlobalPlayer(): void { stopPlayer() }

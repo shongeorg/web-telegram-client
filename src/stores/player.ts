@@ -25,9 +25,42 @@ const state = reactive({
 
 let audio: HTMLAudioElement | null = null
 let resolver: ((src: PlayerSource) => Promise<string | null>) | null = null
+const urlCache = new Map<string, string>()
 
 export function setPlayerResolver(fn: ((src: PlayerSource) => Promise<string | null>) | null) {
   resolver = fn
+}
+
+export function registerSourceUrl(key: string, url: string): void {
+  urlCache.set(key, url)
+  if (state.current?.key === key) state.current.url = url
+  const q = state.queue.find((x) => x.key === key)
+  if (q) q.url = url
+}
+
+function syncMediaSession(): void {
+  const nav: any = navigator as any
+  const ms = nav.mediaSession
+  if (!ms || !state.current) return
+  try {
+    const MediaMetadataCtor = (window as any).MediaMetadata
+    if (MediaMetadataCtor) {
+      ms.metadata = new MediaMetadataCtor({
+        title: state.current.title || 'Аудіо',
+        artist: 'Telegram',
+        album: state.current.kind === 'voice' ? 'Голосове повідомлення' : 'Аудіо',
+      })
+    }
+    ms.setActionHandler('play', () => { if (state.current) void playSource(state.current) })
+    ms.setActionHandler('pause', () => { pausePlayer() })
+    ms.setActionHandler('previoustrack', () => { void prevTrack() })
+    ms.setActionHandler('nexttrack', () => { void nextTrack() })
+    ms.setActionHandler('seekto', (d: any) => { if (typeof d?.seekTime === 'number') seekPlayer(d.seekTime) })
+    ms.setActionHandler('seekbackward', null)
+    ms.setActionHandler('seekforward', null)
+  } catch {
+    /* ignore */
+  }
 }
 
 function ensureAudio(): HTMLAudioElement {
@@ -36,19 +69,31 @@ function ensureAudio(): HTMLAudioElement {
   audio.preload = 'metadata'
   audio.volume = state.volume
   audio.addEventListener('timeupdate', () => { state.currentTime = audio?.currentTime ?? 0 })
-  audio.addEventListener('loadedmetadata', () => { if (audio && Number.isFinite(audio.duration) && audio.duration > 0) state.duration = audio.duration; else if (state.current?.duration) state.duration = state.current.duration })
-  audio.addEventListener('durationchange', () => { if (audio && Number.isFinite(audio.duration) && audio.duration > 0) state.duration = audio.duration })
-  audio.addEventListener('play', () => { state.playing = true; state.error = '' })
-  audio.addEventListener('pause', () => { state.playing = false })
+  audio.addEventListener('loadedmetadata', () => {
+    if (audio && Number.isFinite(audio.duration) && audio.duration > 0) state.duration = audio.duration
+    else if (state.current?.duration) state.duration = state.current.duration
+  })
+  audio.addEventListener('durationchange', () => {
+    if (audio && Number.isFinite(audio.duration) && audio.duration > 0) state.duration = audio.duration
+  })
+  audio.addEventListener('play', () => { state.playing = true; state.error = ''; syncMediaSession() })
+  audio.addEventListener('pause', () => { state.playing = false; syncMediaSession() })
   audio.addEventListener('ended', () => { void nextTrack(true) })
-  audio.addEventListener('error', () => { state.playing = false; if (state.current) state.error = 'Не вдалося відтворити аудіо.' })
+  audio.addEventListener('error', () => {
+    state.playing = false
+    if (state.current) state.error = 'Не вдалося відтворити аудіо.'
+    syncMediaSession()
+  })
   return audio
 }
 
 export function usePlayerStore() { return state }
 
 export function setQueue(items: PlayerSource[], keepCurrent = true) {
-  state.queue = items.slice()
+  state.queue = items.map((it) => {
+    const cached = urlCache.get(it.key)
+    return cached ? { ...it, url: cached } : { ...it }
+  })
   if (keepCurrent && state.current) {
     const idx = state.queue.findIndex((x) => x.key === state.current?.key)
     state.index = idx
@@ -58,10 +103,21 @@ export function setQueue(items: PlayerSource[], keepCurrent = true) {
 }
 
 async function ensureUrl(src: PlayerSource): Promise<string | null> {
-  if (src.url) return src.url
+  if (src.url) {
+    urlCache.set(src.key, src.url)
+    return src.url
+  }
+  const cached = urlCache.get(src.key)
+  if (cached) {
+    src.url = cached
+    return cached
+  }
   if (!resolver) return null
   const url = await resolver(src)
-  if (url) src.url = url
+  if (url) {
+    src.url = url
+    urlCache.set(src.key, url)
+  }
   return url ?? null
 }
 
@@ -69,19 +125,28 @@ export async function playSource(src: PlayerSource): Promise<void> {
   const a = ensureAudio()
   const idx = state.queue.findIndex((x) => x.key === src.key)
   if (idx >= 0) state.index = idx
-  if (state.current?.key !== src.key) {
-    state.current = { ...src }
+  const wasCurrent = state.current?.key === src.key
+  if (!wasCurrent) {
+    state.current = { ...src, url: src.url || urlCache.get(src.key) }
     state.currentTime = 0
     state.duration = src.duration ?? 0
     state.error = ''
   }
   const url = await ensureUrl(src)
-  if (!url) { state.error = 'Не вдалося завантажити аудіо.'; return }
+  if (!url) {
+    state.error = 'Не вдалося завантажити аудіо.'
+    state.playing = false
+    return
+  }
+  if (state.current && state.current.key === src.key) state.current.url = url
+  const q = state.queue.find((x) => x.key === src.key)
+  if (q) q.url = url
   if (a.src !== url) {
     a.src = url
     a.currentTime = 0
   }
   a.volume = state.volume
+  syncMediaSession()
   await a.play()
 }
 
@@ -92,7 +157,7 @@ export async function togglePlayer(src: PlayerSource): Promise<void> {
   if (state.current?.key === src.key) {
     if (state.playing) { a.pause(); return }
     if (a.ended || (Number.isFinite(a.duration) && a.duration > 0 && a.currentTime >= a.duration - 0.05)) a.currentTime = 0
-    await a.play()
+    try { await a.play() } catch { /* ignore */ }
     return
   }
   await playSource(src)
@@ -131,6 +196,7 @@ export async function prevTrack(): Promise<void> {
 
 export function isCurrent(key: string): boolean { return state.current?.key === key }
 export function getPlayerAudio(): HTMLAudioElement { return ensureAudio() }
+
 export function stopPlayer(): void {
   if (!audio) return
   audio.pause()
@@ -141,4 +207,14 @@ export function stopPlayer(): void {
   state.currentTime = 0
   state.duration = 0
   state.index = -1
+  state.error = ''
+  try {
+    const ms = (navigator as any).mediaSession
+    if (ms) {
+      ms.metadata = null
+      ;['play','pause','previoustrack','nexttrack','seekto','seekbackward','seekforward'].forEach((a) => {
+        try { ms.setActionHandler(a, null) } catch {}
+      })
+    }
+  } catch {}
 }

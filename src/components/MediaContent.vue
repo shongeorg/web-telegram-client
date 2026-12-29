@@ -22,7 +22,7 @@ import {
   type SpeechRecognitionLike,
 } from '../utils/audioSpeech'
 import { stopActiveSpeech, useSpeechSynthesis } from '../composables/useSpeechSynthesis'
-import { usePlayerStore, togglePlayer, seekPlayer, getPlayerAudio, isCurrent } from '../stores/player'
+import { usePlayerStore, togglePlayer, seekPlayer, getPlayerAudio, isCurrent, registerSourceUrl } from '../stores/player'
 
 const props = defineProps<{ message: ChatMessage; peerId: string; out: boolean }>()
 const emit = defineEmits<{ 'session-expired': [] }>()
@@ -81,6 +81,7 @@ async function performLoad(): Promise<boolean> {
     objectUrl.value = URL.createObjectURL(blob)
     progress.value = 1
     loadState.value = 'ready'
+    if (isGlobalAudio.value) registerSourceUrl(props.message.key, objectUrl.value)
     await nextTick()
     return true
   } catch (error) {
