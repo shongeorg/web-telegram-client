@@ -1,0 +1,381 @@
+:root {
+  --tg-blue: #2aabee;
+  --tg-blue-dark: #1c93db;
+  --tg-blue-deep: #0f6fc0;
+  --ink: #152536;
+  --ink-soft: #46596c;
+  --muted: #7d8fa3;
+  --line: #e1ebf5;
+  --field-bg: #f4f8fc;
+  --danger: #9c2c24;
+  --danger-bg: #fdeeec;
+  --danger-line: #f6cbc5;
+  --success: #1d7a48;
+  --success-bg: #edf9f1;
+  --success-line: #c4ebd2;
+  --font: "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink);
+  background:
+    radial-gradient(1100px 620px at 88% -5%, #d7ecfc 0%, transparent 62%),
+    radial-gradient(900px 560px at 0% 100%, #e2f0fb 0%, transparent 58%),
+    #f3f8fd;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Spoken word while the browser reads a message aloud (CSS Custom Highlight API). */
+::highlight(tts-word) {
+  background-color: #ffe27a;
+  color: #152536;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+.icon {
+  flex: none;
+  display: block;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.1s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.btn:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.btn:focus-visible {
+  outline: 3px solid rgba(42, 171, 238, 0.38);
+  outline-offset: 2px;
+}
+
+.btn--primary {
+  color: #fff;
+  background: linear-gradient(180deg, #38b3f3 0%, #219ce2 100%);
+  box-shadow:
+    0 12px 24px -12px rgba(34, 157, 227, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #2ba9ee 0%, #1a8fd8 100%);
+}
+
+.btn--primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn--ghost {
+  min-height: 44px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-weight: 500;
+  font-size: 14.5px;
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: rgba(42, 171, 238, 0.09);
+  color: var(--tg-blue-deep);
+}
+
+.btn--ghost svg {
+  transition: transform 0.15s ease;
+}
+
+.btn--ghost:hover:not(:disabled) svg {
+  transform: translateX(-2px);
+}
+
+.btn--soft {
+  background: #eef6fd;
+  border-color: #d5e8f8;
+  color: #16679f;
+  font-size: 14.5px;
+  min-height: 44px;
+}
+
+.btn--soft:hover:not(:disabled) {
+  background: #e3f1fc;
+  border-color: #bfdff5;
+}
+
+/* ---------- Fields ---------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: left;
+}
+
+.field__label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  padding-left: 2px;
+}
+
+.field__control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.field__icon {
+  position: absolute;
+  left: 16px;
+  color: var(--muted);
+  pointer-events: none;
+  transition: color 0.15s ease;
+}
+
+.field__control:focus-within .field__icon {
+  color: var(--tg-blue);
+}
+
+.field__action {
+  position: absolute;
+  right: 6px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.field__action:hover {
+  background: rgba(42, 171, 238, 0.1);
+  color: var(--tg-blue-deep);
+}
+
+.field__action:focus-visible {
+  outline: 2px solid rgba(42, 171, 238, 0.5);
+  outline-offset: 1px;
+}
+
+.input {
+  width: 100%;
+  height: 54px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--field-bg);
+  font-size: 16px;
+  color: var(--ink);
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.input::placeholder {
+  color: #9cafc2;
+}
+
+.input:hover:not(:disabled) {
+  border-color: #cbdded;
+}
+
+.input:focus {
+  border-color: var(--tg-blue);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(42, 171, 238, 0.14);
+}
+
+.input:disabled {
+  opacity: 0.7;
+}
+
+.input--with-icon {
+  padding-left: 46px;
+}
+
+.input--with-action {
+  padding-right: 52px;
+}
+
+.input--mono {
+  font-family: "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  font-size: 14.5px;
+  letter-spacing: 0.01em;
+}
+
+.input--code {
+  height: 62px;
+  padding: 0 0 0 0.42em;
+  text-align: center;
+  font-size: clamp(20px, 6.4vw, 26px);
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  font-variant-numeric: tabular-nums;
+}
+
+.input--code::placeholder {
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  color: #b6c7d8;
+}
+
+.input--code.input--code-text {
+  padding: 0 16px;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+}
+
+.input--code.input--code-text::placeholder {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+/* ---------- Alert, spinner, misc ---------- */
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  text-align: left;
+  animation: alert-in 0.2s ease;
+}
+
+.alert svg {
+  margin-top: 1px;
+}
+
+.alert--error {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-line);
+}
+
+@keyframes alert-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  animation: spin 0.7s linear infinite;
+}
+
+.spinner--blue {
+  border-color: rgba(42, 171, 238, 0.22);
+  border-top-color: var(--tg-blue);
+}
+
+.spinner--on-blue {
+  border-color: rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
