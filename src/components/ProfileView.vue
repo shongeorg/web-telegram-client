@@ -221,7 +221,7 @@ function handleLogout() {
   padding: 0 16px;
   border-radius: 12px;
   border: 1px solid #d9e7f4;
-  background: rgba(255, 255, 255, 0.82);
+  background: var(--surface);
   font-size: 14.5px;
   font-weight: 600;
   color: var(--ink-soft);
@@ -260,8 +260,8 @@ function handleLogout() {
   width: min(680px, 100%);
   overflow: hidden;
   border-radius: 30px;
-  border: 1px solid rgba(215, 231, 246, 0.9);
-  background: #fff;
+  border: 1px solid var(--line);
+  background: var(--surface);
   box-shadow:
     0 34px 80px -38px rgba(23, 86, 148, 0.4),
     0 2px 8px rgba(23, 86, 148, 0.04);
@@ -407,8 +407,8 @@ function handleLogout() {
   gap: 14px;
   padding: 13px 16px;
   border-radius: 16px;
-  border: 1px solid #e9f1f9;
-  background: #f7fafd;
+  border: 1px solid var(--line-soft);
+  background: var(--surface-2);
   text-align: left;
 }
 
@@ -462,8 +462,8 @@ function handleLogout() {
   gap: 14px;
   padding: 17px 18px;
   border-radius: 18px;
-  border: 1px dashed #c8e0f5;
-  background: #fbfdff;
+  border: 1px dashed var(--line);
+  background: var(--surface-2);
   text-align: left;
 }
 
@@ -489,13 +489,13 @@ function handleLogout() {
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
-  color: #6c7f92;
+  color: var(--muted);
 }
 
 .profile-foot {
   margin: 18px 0 0;
   font-size: 13px;
-  color: #8ea2b6;
+  color: var(--muted);
   text-align: center;
 }
 

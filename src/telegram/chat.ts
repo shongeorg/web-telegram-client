@@ -16,6 +16,7 @@ export interface ChatDialog {
   username: string | null
   initials: string
   gradient: string
+  avatarUrl?: string
   kind: DialogKind
   isSelf: boolean
   isGroup: boolean
@@ -692,5 +693,15 @@ export function subscribeChatUpdates(
     } catch {
       // The client may already be disconnected during logout.
     }
+  }
+}
+
+
+export async function fetchDialogAvatar(peer: Api.TypeEntityLike): Promise<string | null> {
+  try {
+    const { downloadProfilePhoto } = await import('./client')
+    return await downloadProfilePhoto(peer)
+  } catch {
+    return null
   }
 }

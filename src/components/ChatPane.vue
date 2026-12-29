@@ -16,6 +16,9 @@ const props = defineProps<{
   olderError: string
   sendError: string
   draft: string
+  infoOpen?: boolean
+  searchQuery?: string
+  initialScrollTop?: number
 }>()
 
 const emit = defineEmits<{
@@ -24,6 +27,8 @@ const emit = defineEmits<{
   send: [text: string]
   'load-older': []
   retry: []
+  'toggle-info': []
+  'scroll-position': [top: number]
   'session-expired': []
 }>()
 
@@ -148,6 +153,7 @@ function scrollToBottom(behavior: 'auto' | 'smooth' = 'auto'): void {
 function handleScroll(): void {
   const el = scrollerEl.value
   if (!el) return
+  emit('scroll-position', el.scrollTop)
   const distance = el.scrollHeight - el.scrollTop - el.clientHeight
   const away = distance > 90
   isAway.value = away
@@ -183,10 +189,16 @@ watch(
     if (before && !now && pendingInitialScroll) {
       pendingInitialScroll = false
       await nextTick()
-      scrollToBottom('auto')
-      window.requestAnimationFrame(() => {
-        if (!pendingInitialScroll) scrollToBottom('auto')
-      })
+      const el = scrollerEl.value
+      if (props.initialScrollTop != null && props.initialScrollTop > 0 && el) {
+        el.scrollTop = props.initialScrollTop
+        handleScroll()
+      } else {
+        scrollToBottom('auto')
+        window.requestAnimationFrame(() => {
+          if (!pendingInitialScroll) scrollToBottom('auto')
+        })
+      }
     }
   },
 )
@@ -263,7 +275,13 @@ onMounted(async () => {
   setupResizeObserver()
   if (!props.loading) {
     pendingInitialScroll = false
-    scrollToBottom('auto')
+    const el = scrollerEl.value
+    if (props.initialScrollTop != null && props.initialScrollTop > 0 && el) {
+      el.scrollTop = props.initialScrollTop
+      handleScroll()
+    } else {
+      scrollToBottom('auto')
+    }
   }
 })
 
@@ -316,8 +334,22 @@ function handleKeydown(event: KeyboardEvent): void {
           <span class="chat-header__name">{{ dialog.title }}</span>
           <UiIcon v-if="dialog.verified" name="check-circle" :size="15" class="verified-icon" />
         </h1>
-        <p class="chat-header__subtitle">{{ dialog.subtitle }}</p>
+        <p class="chat-header__subtitle">
+          <span v-if="props.searchQuery" class="chat-header__filter">Пошук: "{{ props.searchQuery }}" · </span>
+          {{ dialog.subtitle }}
+        </p>
       </div>
+
+      <button
+        class="chat-header__action"
+        type="button"
+        :aria-label="props.infoOpen ? 'Закрити інформацію' : 'Показати інформацію'"
+        :aria-pressed="props.infoOpen ? 'true' : 'false'"
+        :title="props.infoOpen ? 'Закрити інформацію' : 'Інформація про чат'"
+        @click="emit('toggle-info')"
+      >
+        <UiIcon name="info" :size="20" />
+      </button>
     </header>
 
     <div
@@ -490,7 +522,7 @@ function handleKeydown(event: KeyboardEvent): void {
   height: 100%;
   min-width: 0;
   min-height: 0;
-  background: #eaf3fb;
+  background: var(--chat-bg);
 }
 
 /* ---------- Header ---------- */
@@ -502,7 +534,7 @@ function handleKeydown(event: KeyboardEvent): void {
   gap: 12px;
   min-height: 66px;
   padding: 10px 20px;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--header-bg);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(12px);
   z-index: 2;
@@ -584,6 +616,41 @@ function handleKeydown(event: KeyboardEvent): void {
   white-space: nowrap;
 }
 
+.chat-header__filter {
+  color: var(--tg-blue-dark);
+  font-weight: 600;
+}
+
+.chat-header__action {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+  transition: background-color var(--transition-ui), color var(--transition-ui), border-color var(--transition-ui);
+}
+
+.chat-header__action:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.chat-header__action[aria-pressed='true'] {
+  background: var(--active-item);
+  color: var(--tg-blue-dark);
+  border-color: var(--active-item-border);
+}
+
+.chat-header__action:focus-visible {
+  outline: 2px solid rgba(42, 171, 238, 0.5);
+  outline-offset: 2px;
+}
+
 /* ---------- Scroller ---------- */
 
 .chat-scroller {
@@ -594,12 +661,10 @@ function handleKeydown(event: KeyboardEvent): void {
   overscroll-behavior: contain;
   container-type: scroll-state;
   padding: 12px 22px 6px;
-  background-color: #e9f3fb;
+  background-color: var(--chat-bg);
   background-image:
-    radial-gradient(circle at 22px 26px, rgba(255, 255, 255, 0.75) 0 3px, transparent 4px),
-    radial-gradient(circle at 118px 96px, rgba(42, 171, 238, 0.09) 0 26px, transparent 27px),
-    radial-gradient(circle at 58px 142px, rgba(42, 171, 238, 0.07) 0 10px, transparent 11px),
-    radial-gradient(circle at 158px 24px, rgba(124, 108, 246, 0.06) 0 16px, transparent 17px);
+    radial-gradient(circle at 22px 26px, var(--chat-pattern-dot2) 0 3px, transparent 4px),
+    radial-gradient(circle at 118px 96px, var(--chat-pattern-dot) 0 26px, transparent 27px);
   background-size: 190px 190px;
   scrollbar-width: thin;
   scrollbar-color: rgba(72, 122, 165, 0.35) transparent;
@@ -652,7 +717,7 @@ function handleKeydown(event: KeyboardEvent): void {
 .day-sep span {
   padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(21, 37, 54, 0.3);
+  background: var(--day-pill-bg);
   color: #fff;
   font-size: 11.5px;
   font-weight: 600;
@@ -688,7 +753,7 @@ function handleKeydown(event: KeyboardEvent): void {
   padding: 5px 10px;
   border-radius: 9px;
   color: #8f2a22;
-  background: #fdeeec;
+  background: var(--danger-bg);
   font-size: 12px;
   line-height: 1.4;
   text-align: center;
@@ -702,8 +767,8 @@ function handleKeydown(event: KeyboardEvent): void {
   padding: 0 14px;
   border: 1px solid rgba(42, 171, 238, 0.22);
   border-radius: 999px;
-  color: #16679f;
-  background: rgba(255, 255, 255, 0.82);
+  color: var(--tg-blue-deep);
+  background: var(--surface);
   font-size: 12.5px;
   font-weight: 600;
   backdrop-filter: blur(6px);
@@ -713,7 +778,7 @@ function handleKeydown(event: KeyboardEvent): void {
 }
 
 .older-btn:hover:not(:disabled) {
-  background: #fff;
+  background: var(--surface-hover);
   border-color: rgba(42, 171, 238, 0.4);
 }
 
@@ -757,8 +822,8 @@ function handleKeydown(event: KeyboardEvent): void {
   margin-top: -42px;
   border: 0;
   border-radius: 50%;
-  color: #16679f;
-  background: rgba(255, 255, 255, 0.96);
+  color: var(--tg-blue-deep);
+  background: var(--surface);
   box-shadow:
     0 10px 24px -10px rgba(15, 73, 128, 0.5),
     0 0 0 1px rgba(42, 171, 238, 0.14);
@@ -774,7 +839,7 @@ function handleKeydown(event: KeyboardEvent): void {
 }
 
 .jump-btn:hover {
-  background: #fff;
+  background: var(--surface-hover);
 }
 
 .jump-btn:focus-visible {
@@ -797,7 +862,7 @@ function handleKeydown(event: KeyboardEvent): void {
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
-  box-shadow: 0 0 0 2px #e9f3fb;
+  box-shadow: 0 0 0 2px var(--chat-bg);
 }
 
 /* Fallback: IntersectionObserver adds this class only when scroll-state queries are unsupported. */
@@ -888,7 +953,7 @@ function handleKeydown(event: KeyboardEvent): void {
   margin: auto;
   padding: 22px 22px 20px;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--header-bg);
   box-shadow: 0 16px 36px -22px rgba(15, 73, 128, 0.45);
   text-align: center;
 }
@@ -899,13 +964,13 @@ function handleKeydown(event: KeyboardEvent): void {
   width: 46px;
   height: 46px;
   border-radius: 14px;
-  background: #e7f4fe;
+  background: var(--tg-blue-soft);
   color: var(--tg-blue-dark);
 }
 
 .state-card__icon--error {
-  color: #a2322a;
-  background: #fdeeec;
+  color: var(--danger);
+  background: var(--danger-bg);
 }
 
 .state-card__title {
@@ -985,7 +1050,7 @@ function handleKeydown(event: KeyboardEvent): void {
 .composer-area {
   flex: none;
   padding: 10px 18px 8px;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--header-bg);
   border-top: 1px solid var(--line);
   backdrop-filter: blur(12px);
 }
@@ -1015,9 +1080,9 @@ function handleKeydown(event: KeyboardEvent): void {
   min-block-size: 44px;
   max-block-size: 132px;
   padding: 10px 15px;
-  border: 1.5px solid #dbe8f5;
+  border: 1px solid var(--line);
   border-radius: 21px;
-  background: #f4f8fc;
+  background: var(--field-bg);
   color: var(--ink);
   font-size: 15px;
   line-height: 1.42;
@@ -1030,16 +1095,16 @@ function handleKeydown(event: KeyboardEvent): void {
 }
 
 .composer__input::placeholder {
-  color: #93a7bb;
+  color: var(--muted);
 }
 
 .composer__input:hover {
-  border-color: #c7dced;
+  border-color: var(--tg-blue);
 }
 
 .composer__input:focus {
   border-color: var(--tg-blue);
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 0 0 4px rgba(42, 171, 238, 0.14);
 }
 
@@ -1085,7 +1150,7 @@ function handleKeydown(event: KeyboardEvent): void {
   padding-left: 16px;
   font-size: 11.5px;
   line-height: 1.3;
-  color: #93a7bb;
+  color: var(--muted);
   text-align: left;
 }
 
@@ -1099,7 +1164,7 @@ function handleKeydown(event: KeyboardEvent): void {
   margin: 0 auto;
   padding: 8px 14px;
   border-radius: 14px;
-  background: #f2f8fd;
+  background: var(--surface-3);
   color: var(--ink-soft);
   font-size: 13.5px;
   font-weight: 500;

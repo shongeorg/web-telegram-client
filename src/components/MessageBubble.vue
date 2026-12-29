@@ -139,7 +139,7 @@ const speakLabel = computed(() => {
   margin: 2px 6px 0;
   font-size: 11.5px;
   line-height: 1.35;
-  color: #6b7f93;
+  color: var(--muted);
   text-align: left;
 }
 
@@ -157,7 +157,7 @@ const speakLabel = computed(() => {
   max-width: min(86%, 460px);
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(21, 37, 54, 0.36);
+  background: var(--day-pill-bg);
   color: #fff;
   font-size: 12px;
   line-height: 1.4;
@@ -190,17 +190,15 @@ const speakLabel = computed(() => {
 }
 
 .msg--in .bubble {
-  color: var(--ink);
-  background: #fff;
+  color: var(--bubble-in-text);
+  background: var(--bubble-in);
   border-bottom-left-radius: 5px;
-  box-shadow:
-    0 1px 2px rgba(21, 66, 110, 0.08),
-    0 6px 16px -12px rgba(21, 66, 110, 0.32);
+  box-shadow: var(--shadow-sm);
 }
 
 .msg--out .bubble {
-  color: #fff;
-  background: linear-gradient(140deg, #3bb2f3 0%, #1f96e4 100%);
+  color: var(--bubble-out-text);
+  background: var(--bubble-out);
   border-bottom-right-radius: 5px;
   box-shadow: 0 8px 18px -12px rgba(21, 130, 205, 0.75);
 }
@@ -236,7 +234,7 @@ const speakLabel = computed(() => {
   font-size: 12.5px;
   font-weight: 700;
   line-height: 1.25;
-  color: #1685d2;
+  color: var(--tg-blue-dark);
 }
 
 .msg--out .bubble__sender {
@@ -279,7 +277,7 @@ const speakLabel = computed(() => {
   padding: 0;
   border: 0;
   border-radius: 7px;
-  color: #1b8bd6;
+  color: var(--tg-blue-dark);
   background: transparent;
   transition:
     background-color 0.15s ease,
@@ -287,7 +285,7 @@ const speakLabel = computed(() => {
 }
 
 .bubble__speak:hover {
-  background: rgba(42, 171, 238, 0.14);
+  background: var(--tg-blue-soft);
 }
 
 .msg--out .bubble__speak {

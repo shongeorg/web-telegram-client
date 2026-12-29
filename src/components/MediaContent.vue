@@ -22,6 +22,7 @@ import {
   type SpeechRecognitionLike,
 } from '../utils/audioSpeech'
 import { stopActiveSpeech, useSpeechSynthesis } from '../composables/useSpeechSynthesis'
+import { usePlayerStore, togglePlayer, seekPlayer, getPlayerAudio, isCurrent } from '../stores/player'
 
 const props = defineProps<{ message: ChatMessage; peerId: string; out: boolean }>()
 const emit = defineEmits<{ 'session-expired': [] }>()
@@ -30,6 +31,7 @@ const info = computed(() => props.message.media as MediaInfo)
 /** Pseudo-media (geo, contact, poll) has no MIME type and nothing to download. */
 const downloadable = computed(() => Boolean(info.value.mime))
 const showSubtitles = computed(() => downloadable.value && info.value.canPlay && info.value.hasAudio)
+const subtitlesOpen = ref(false)
 
 type LoadState = 'idle' | 'loading' | 'ready' | 'error'
 const loadState = ref<LoadState>('idle')
@@ -141,14 +143,29 @@ onMounted(() => {
 
 /* ---------------- Playback ---------------- */
 
-const playing = ref(false)
-const currentTime = ref(0)
-const duration = ref(0)
+const playingLocal = ref(false)
+const currentTimeLocal = ref(0)
+const durationLocal = ref(0)
+const player = usePlayerStore()
+const isGlobalAudio = computed(() => info.value.kind === 'voice' || info.value.kind === 'audio')
+const isCurrentPlayer = computed(() => isGlobalAudio.value && isCurrent(props.message.key))
+const playing = computed({
+  get: () => isCurrentPlayer.value ? player.playing : playingLocal.value,
+  set: (v: boolean) => { if (!isCurrentPlayer.value) playingLocal.value = v }
+})
+const currentTime = computed({
+  get: () => isCurrentPlayer.value ? player.currentTime : currentTimeLocal.value,
+  set: (v: number) => { if (isCurrentPlayer.value) { /* store owns */ } else currentTimeLocal.value = v }
+})
+const duration = computed({
+  get: () => isCurrentPlayer.value && player.duration > 0 ? player.duration : durationLocal.value,
+  set: (v: number) => { durationLocal.value = v }
+})
 
 watch(
   info,
   () => {
-    duration.value = info.value.duration ?? 0
+    durationLocal.value = info.value.duration ?? 0
   },
   { immediate: true },
 )
@@ -187,8 +204,24 @@ async function loadAndPlay(): Promise<void> {
 }
 
 async function togglePlay(): Promise<void> {
+  if (isGlobalAudio.value) {
+    if (loadState.value !== 'ready' || !objectUrl.value) {
+      const ok = await load()
+      if (!ok || !objectUrl.value) return
+    }
+    await togglePlayer({
+      key: props.message.key,
+      peerId: props.peerId,
+      messageId: props.message.id,
+      url: objectUrl.value,
+      kind: info.value.kind as any,
+      title: info.value.fileName || info.value.label || 'Аудіо',
+      duration: info.value.duration,
+    })
+    return
+  }
   const el = mediaEl.value
-  if (playing.value && el) {
+  if (playingLocal.value && el) {
     el.pause()
     return
   }
@@ -209,26 +242,26 @@ function handleVideoClick(): void {
 function handleMetadata(): void {
   const el = mediaEl.value
   if (!el) return
-  if (Number.isFinite(el.duration) && el.duration > 0) duration.value = el.duration
+  if (Number.isFinite(el.duration) && el.duration > 0) durationLocal.value = el.duration
 }
 
 function handleTimeUpdate(): void {
-  if (mediaEl.value) currentTime.value = mediaEl.value.currentTime
+  if (mediaEl.value) currentTimeLocal.value = mediaEl.value.currentTime
 }
 
 function handlePlay(): void {
-  playing.value = true
+  playingLocal.value = true
   errorText.value = ''
 }
 
 function handlePause(): void {
-  playing.value = false
+  playingLocal.value = false
   if (transcribing.value) stopRecognitionGracefully()
 }
 
 function handleEnded(): void {
-  playing.value = false
-  if (mediaEl.value) currentTime.value = mediaEl.value.currentTime
+  playingLocal.value = false
+  if (mediaEl.value) currentTimeLocal.value = mediaEl.value.currentTime
   if (transcribing.value) stopRecognitionGracefully()
 }
 
@@ -241,7 +274,11 @@ function handleMediaError(): void {
 
 function seek(event: Event): void {
   const value = Number((event.target as HTMLInputElement).value)
-  currentTime.value = value
+  if (isCurrentPlayer.value) {
+    seekPlayer(value)
+    return
+  }
+  currentTimeLocal.value = value
   if (mediaEl.value && loadState.value === 'ready') mediaEl.value.currentTime = value
 }
 
@@ -371,7 +408,7 @@ async function toggleTranscription(): Promise<void> {
   const ok = await load()
   if (!ok || unmounted) return
   await nextTick()
-  const el = mediaEl.value
+  const el = isGlobalAudio.value ? getPlayerAudio() : mediaEl.value
   if (!el) return
 
   let track: MediaStreamTrack
@@ -429,7 +466,7 @@ async function toggleTranscription(): Promise<void> {
 
   recognition = rec
   try {
-    el.currentTime = 0
+    if (!isGlobalAudio.value) el.currentTime = 0
     const playAttempt = el.play()
     rec.start(track)
     await playAttempt.catch((error: unknown) => {
@@ -593,6 +630,7 @@ onBeforeUnmount(() => {
         </div>
 
         <audio
+          v-if="!isGlobalAudio"
           ref="mediaEl"
           :src="objectUrl || undefined"
           preload="metadata"
@@ -735,27 +773,32 @@ onBeforeUnmount(() => {
     </template>
 
     <!-- Subtitles: browser speech-to-text + translation, read aloud with word highlighting -->
-    <section v-if="showSubtitles" class="subtitles" aria-label="Субтитри повідомлення">
+    <div v-if="showSubtitles && !subtitlesOpen" class="subtitles-toggle">
+      <button class="subtitles-toggle__btn" type="button" title="Розпізнати мовлення / субтитри" aria-label="Відкрити розпізнавання мовлення" @click="subtitlesOpen = true">
+        <UiIcon name="mic" :size="16" />
+        <span>Розпізнати мовлення</span>
+      </button>
+    </div>
+    <section v-else-if="showSubtitles && subtitlesOpen" class="subtitles" aria-label="Субтитри повідомлення">
       <div class="subtitles__bar">
         <label class="subtitles__lang">
-          <span class="visually-hidden">Мова аудіо для розпізнавання</span>
+          <span class="visually-hidden">Мова для розпізнавання</span>
           <select v-model="langCode" class="subtitles__select" :disabled="transcribing">
             <option v-for="language in languageOptions" :key="language.code" :value="language.code">
               {{ language.label }}
             </option>
           </select>
         </label>
-        <button class="subtitles__action" type="button" @click="toggleTranscription">
-          <span v-if="transcribing" class="spinner spinner--blue" aria-hidden="true"></span>
-          <UiIcon v-else name="subtitles" :size="15" />
-          {{
-            transcribing
-              ? 'Зупинити'
-              : originalText
-                ? 'Розпізнати ще раз'
-                : 'Розпізнати мовлення'
-          }}
-        </button>
+        <div class="subtitles__bar-actions">
+          <button class="subtitles__action" type="button" @click="toggleTranscription">
+            <span v-if="transcribing" class="spinner spinner--blue" aria-hidden="true"></span>
+            <UiIcon v-else name="subtitles" :size="15" />
+            {{ transcribing ? 'Зупинити' : (originalText ? 'Розпізнати ще раз' : 'Розпізнати мову') }}
+          </button>
+          <button class="subtitles__close" type="button" aria-label="Сховати" title="Сховати" @click="subtitlesOpen = false">
+            <UiIcon name="x" :size="15" />
+          </button>
+        </div>
       </div>
 
       <div v-if="transcriptError || transcribing || originalText" class="subtitles__body" aria-live="polite">
@@ -1365,6 +1408,33 @@ onBeforeUnmount(() => {
 
 /* ---------- Subtitles ---------- */
 
+.subtitles-toggle { display: flex; }
+.subtitles-toggle__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+.subtitles-toggle__btn:hover { background: var(--surface-hover); color: var(--ink); }
+.subtitles__bar-actions { display: inline-flex; align-items: center; gap: 6px; }
+.subtitles__close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+}
+.subtitles__close:hover { background: var(--surface-3); color: var(--ink); }
 .subtitles {
   display: flex;
   flex-direction: column;

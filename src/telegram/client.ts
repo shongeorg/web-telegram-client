@@ -232,3 +232,19 @@ export async function confirmLoginEmail(
   const result = await verifyEmail(tg, phoneNumber, phoneCodeHash, code)
   return result.sentCode
 }
+
+
+/** Downloads a small profile photo and returns an object URL, or null when absent. */
+export async function downloadProfilePhoto(peer: Api.TypeEntityLike): Promise<string | null> {
+  const tg = await ensureClient()
+  try {
+    const data = await tg.downloadProfilePhoto(peer, { isBig: false })
+    if (!data) return null
+    const bytes = data instanceof Uint8Array ? new Uint8Array(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer) : new Uint8Array(data as ArrayBuffer)
+    if (!bytes.length) return null
+    const blob = new Blob([bytes as BlobPart], { type: 'image/jpeg' })
+    return URL.createObjectURL(blob)
+  } catch {
+    return null
+  }
+}

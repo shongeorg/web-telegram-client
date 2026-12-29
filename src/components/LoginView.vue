@@ -990,8 +990,8 @@ onBeforeUnmount(() => {
   gap: 18px;
   padding: 34px 34px 24px;
   border-radius: 30px;
-  border: 1px solid rgba(215, 231, 246, 0.9);
-  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--line);
+  background: var(--surface);
   box-shadow:
     0 30px 70px -34px rgba(23, 86, 148, 0.35),
     0 2px 8px rgba(23, 86, 148, 0.04);
@@ -1053,7 +1053,7 @@ onBeforeUnmount(() => {
   margin-top: -2px;
   padding: 9px 12px;
   border-radius: 11px;
-  background: #f3f8fd;
+  background: var(--surface-3);
   color: var(--ink-soft);
 }
 
@@ -1067,7 +1067,7 @@ onBeforeUnmount(() => {
   text-align: center;
   font-size: 12.6px;
   line-height: 1.4;
-  color: #93a5b8;
+  color: var(--muted);
 }
 
 .link-row {
@@ -1147,7 +1147,7 @@ onBeforeUnmount(() => {
   gap: 6px;
   font-size: 12.6px;
   line-height: 1.4;
-  color: #93a5b8;
+  color: var(--muted);
   text-align: center;
 }
 
