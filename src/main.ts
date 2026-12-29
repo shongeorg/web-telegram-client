@@ -6,3 +6,11 @@ import { initTheme } from './composables/useTheme'
 initTheme()
 
 createApp(App).mount('#app')
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Service worker registration failed; app still works without offline support.
+    })
+  })
+}

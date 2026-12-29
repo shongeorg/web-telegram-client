@@ -66,6 +66,11 @@ function syncUrl(id: string | null, replace = false): void {
 
 const theme = ref<ThemeName>(getTheme())
 const soundEnabled = ref<boolean>(isSoundEnabled())
+const pwaInstallPrompt = ref<any>(null)
+const pwaInstalled = ref<boolean>(false)
+function isStandaloneMode(): boolean {
+  return window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true
+}
 const infoOpen = ref(false)
 const infoQuery = ref('')
 
@@ -79,6 +84,21 @@ function handleToggleSound(): void {
   const next = toggleSoundEnabled()
   soundEnabled.value = next
   if (next) playSound('toggle')
+}
+
+async function handleInstallPwa(): Promise<void> {
+  unlockAudio()
+  const prompt = pwaInstallPrompt.value
+  if (!prompt) return
+  try {
+    playSound('click')
+    await prompt.prompt()
+    await prompt.userChoice.catch(() => null)
+  } catch {
+    /* ignore */
+  } finally {
+    pwaInstallPrompt.value = null
+  }
 }
 function toggleCompact(): void {
   unlockAudio()
@@ -576,7 +596,19 @@ function handlePopState(): void {
   if (!id) { if (selectedId.value) closeChat(); return }
   if (id !== selectedId.value) selectDialog(id)
 }
+function handleBeforeInstallPrompt(e: Event): void {
+  e.preventDefault()
+  pwaInstallPrompt.value = e as any
+}
+function handleAppInstalled(): void {
+  pwaInstalled.value = true
+  pwaInstallPrompt.value = null
+}
+
 onMounted(() => {
+  pwaInstalled.value = isStandaloneMode()
+  window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
+  window.addEventListener('appinstalled', handleAppInstalled)
   window.addEventListener('popstate', handlePopState)
   void loadDialogs()
   unsubscribe = subscribeChatUpdates(props.profile.id, {
@@ -599,6 +631,8 @@ onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', handleVisibilityOrFocus)
   window.removeEventListener('focus', handleVisibilityOrFocus)
   window.removeEventListener('popstate', handlePopState)
+  window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
+  window.removeEventListener('appinstalled', handleAppInstalled)
 })
 </script>
 
@@ -630,6 +664,10 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="nav-rail__bottom">
+          <button v-if="pwaInstallPrompt && !pwaInstalled" class="nav-btn" type="button" title="Встановити застосунок" aria-label="Встановити застосунок" @click="handleInstallPwa">
+            <UiIcon name="download" :size="20" />
+            <span class="nav-btn__label">Встановити</span>
+          </button>
           <button class="nav-btn" type="button" :title="soundEnabled ? 'Вимкнути звуки' : 'Увімкнути звуки'" :aria-pressed="soundEnabled ? 'true' : 'false'" @click="handleToggleSound">
             <UiIcon :name="soundEnabled ? 'volume' : 'volume-x'" :size="20" />
             <span class="nav-btn__label">{{ soundEnabled ? 'Звук' : 'Без звуку' }}</span>

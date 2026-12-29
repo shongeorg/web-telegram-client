@@ -1,0 +1,25 @@
+﻿{
+  "name": "Telegram Web Client",
+  "short_name": "TG Web",
+  "description": "Легкий веб-клієнт Telegram",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1a2230",
+  "theme_color": "#2AABEE",
+  "lang": "uk",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
