@@ -129,6 +129,10 @@ const speakLabel = computed(() => {
   margin-top: 9px;
 }
 
+.msg:not(.msg--first):not(.msg--service) {
+  margin-top: 6px;
+}
+
 .msg--service {
   align-items: center;
   margin: 8px 0;

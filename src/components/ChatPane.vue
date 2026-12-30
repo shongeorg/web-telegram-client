@@ -522,7 +522,7 @@ function handleKeydown(event: KeyboardEvent): void {
   height: 100%;
   min-width: 0;
   min-height: 0;
-  background: var(--chat-bg);
+  background: var(--chat-pane-bg, var(--chat-bg));
 }
 
 /* ---------- Header ---------- */
@@ -661,10 +661,12 @@ function handleKeydown(event: KeyboardEvent): void {
   overscroll-behavior: contain;
   container-type: scroll-state;
   padding: 12px 22px 6px;
-  background-color: var(--chat-bg);
-  background-image:
+  background-color: var(--chat-scroller-bg, var(--chat-bg));
+  background-image: var(
+    --chat-scroller-image,
     radial-gradient(circle at 22px 26px, var(--chat-pattern-dot2) 0 3px, transparent 4px),
-    radial-gradient(circle at 118px 96px, var(--chat-pattern-dot) 0 26px, transparent 27px);
+    radial-gradient(circle at 118px 96px, var(--chat-pattern-dot) 0 26px, transparent 27px)
+  );
   background-size: 190px 190px;
   scrollbar-width: thin;
   scrollbar-color: rgba(72, 122, 165, 0.35) transparent;

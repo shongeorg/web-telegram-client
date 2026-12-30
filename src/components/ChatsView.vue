@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import ChatPane from './ChatPane.vue'
+import ChatBackground from './ChatBackground.vue'
+import BackgroundStudio from './BackgroundStudio.vue'
 import UiIcon from './UiIcon.vue'
 import TelegramLogo from './TelegramLogo.vue'
 import type { Profile } from '../telegram/client'
@@ -24,6 +26,7 @@ import { avatarGradient } from '../utils/avatar'
 import { getTheme, toggleTheme, type ThemeName } from '../composables/useTheme'
 import { playSound, unlockAudio, isSoundEnabled, toggleSoundEnabled } from '../utils/sounds'
 import { usePlayerStore, pausePlayer, playSource, seekPlayer, stopPlayer, nextTrack, prevTrack, setVolume, setQueue, setPlayerResolver, registerSourceUrl } from '../stores/player'
+import { backgroundState } from '../stores/background'
 
 const props = defineProps<{ profile: Profile }>()
 const emit = defineEmits<{ profile: []; 'session-expired': [] }>()
@@ -73,6 +76,18 @@ function isStandaloneMode(): boolean {
 }
 const infoOpen = ref(false)
 const infoQuery = ref('')
+const studioOpen = ref(false)
+
+function openStudio(): void {
+  unlockAudio()
+  playSound('open')
+  studioOpen.value = true
+}
+
+function closeStudio(): void {
+  playSound('back')
+  studioOpen.value = false
+}
 
 function handleToggleTheme(): void {
   unlockAudio()
@@ -668,6 +683,10 @@ onBeforeUnmount(() => {
             <UiIcon name="download" :size="20" />
             <span class="nav-btn__label">Встановити</span>
           </button>
+          <button class="nav-btn" :class="{ 'nav-btn--active': studioOpen }" type="button" title="Генератор фону чату" :aria-pressed="studioOpen ? 'true' : 'false'" @click="openStudio">
+            <UiIcon name="bg" :size="20" />
+            <span class="nav-btn__label">Фон</span>
+          </button>
           <button class="nav-btn" type="button" :title="soundEnabled ? 'Вимкнути звуки' : 'Увімкнути звуки'" :aria-pressed="soundEnabled ? 'true' : 'false'" @click="handleToggleSound">
             <UiIcon :name="soundEnabled ? 'volume' : 'volume-x'" :size="20" />
             <span class="nav-btn__label">{{ soundEnabled ? 'Звук' : 'Без звуку' }}</span>
@@ -821,8 +840,8 @@ onBeforeUnmount(() => {
         </div>
       </aside>
 
-      <main class="chat-area">
-        
+      <main class="chat-area" :class="{ 'chat-area--custom-bg': backgroundState.enabled }">
+        <ChatBackground />
         <div v-if="player.current" class="global-player" aria-label="Global player">
           <div class="global-player__controls">
             <button class="global-player__btn global-player__btn--ghost" type="button" aria-label="Prev" @click="prevGlobalTrack"><UiIcon name="chevron-left" :size="18" /></button>
@@ -935,6 +954,7 @@ onBeforeUnmount(() => {
         </div>
       </main>
     </div>
+    <BackgroundStudio v-if="studioOpen" @close="closeStudio" />
   </div>
 </template>
 
@@ -1476,14 +1496,29 @@ onBeforeUnmount(() => {
 /* ---------- Chat area ---------- */
 
 .chat-area {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
+  overflow: hidden;
   background: var(--chat-bg);
 }
 
+.chat-area--custom-bg {
+  --chat-pane-bg: transparent;
+  --chat-scroller-bg: transparent;
+  --chat-scroller-image: none;
+}
+
+.chat-area--custom-bg .chat-placeholder {
+  background-color: transparent;
+  background-image: none;
+}
+
 .chat-main {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;

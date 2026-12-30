@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+    <defs>
+        <radialGradient id="tgGrad0" cx="18.0%" cy="18.0%" r="84%">
+            <stop offset="0%" stop-color="#182b3a" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#182b3a" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="tgGrad1" cx="82.0%" cy="20.0%" r="84%">
+            <stop offset="0%" stop-color="#1f4e5f" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#1f4e5f" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="tgGrad2" cx="22.0%" cy="84.0%" r="84%">
+            <stop offset="0%" stop-color="#2c7a7b" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#2c7a7b" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="tgGrad3" cx="84.0%" cy="82.0%" r="84%">
+            <stop offset="0%" stop-color="#1b3a4b" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#1b3a4b" stop-opacity="0"/>
+        </radialGradient>
+        <pattern id="tgPattern" width="200" height="200" patternUnits="userSpaceOnUse" patternTransform="rotate(0) scale(0.900)">
+            <g fill="none" stroke="#ffffff" color="#ffffff" stroke-opacity="0.18">
+                
+                    <!-- Трикутник -->
+                    <polygon points="44,22 66,58 22,58" stroke-width="2" stroke-linejoin="round"/>
+                    <!-- Коло -->
+                    <circle cx="146" cy="46" r="18" stroke-width="2"/>
+                    <circle cx="146" cy="46" r="6" stroke-width="1.6"/>
+                    <!-- Повернутий квадрат -->
+                    <rect x="86" y="86" width="28" height="28" rx="4" transform="rotate(24 100 100)" stroke-width="2"/>
+                    <!-- Хрестики -->
+                    <path d="M168 124h16M176 116v16" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M20 112l12 12M32 112l-12 12" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Шестикутник -->
+                    <polygon points="50,148 66,157 66,175 50,184 34,175 34,157" stroke-width="2" stroke-linejoin="round"/>
+                    <!-- Хвиляста лінія -->
+                    <path d="M116 164c6-8 12 8 18 0s12 8 18 0" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="96" cy="36" r="3" fill="currentColor" stroke="none"/>
+                    <circle cx="118" cy="132" r="2.5" fill="currentColor" stroke="none"/>
+                
+            </g>
+        </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="#182b3a"/>
+    <rect width="100%" height="100%" fill="url(#tgGrad0)"/>
+    <rect width="100%" height="100%" fill="url(#tgGrad1)"/>
+    <rect width="100%" height="100%" fill="url(#tgGrad2)"/>
+    <rect width="100%" height="100%" fill="url(#tgGrad3)"/>
+    <rect width="100%" height="100%" fill="url(#tgPattern)"/>
+</svg>

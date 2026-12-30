@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+    <defs>
+        <radialGradient id="tgGrad0" cx="18.0%" cy="18.0%" r="84%">
+            <stop offset="0%" stop-color="#182b3a" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#182b3a" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="tgGrad1" cx="82.0%" cy="20.0%" r="84%">
+            <stop offset="0%" stop-color="#1f4e5f" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#1f4e5f" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="tgGrad2" cx="22.0%" cy="84.0%" r="84%">
+            <stop offset="0%" stop-color="#2c7a7b" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#2c7a7b" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="tgGrad3" cx="84.0%" cy="82.0%" r="84%">
+            <stop offset="0%" stop-color="#1b3a4b" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#1b3a4b" stop-opacity="0"/>
+        </radialGradient>
+        <pattern id="tgPattern" width="200" height="200" patternUnits="userSpaceOnUse" patternTransform="rotate(0) scale(0.900)">
+            <g fill="none" stroke="#ffffff" color="#ffffff" stroke-opacity="0.18">
+                
+                    <!-- Півмісяць -->
+                    <path d="M36 22a14 14 0 1 0 16 20 11 11 0 1 1-16-20z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- Планета з кільцем -->
+                    <circle cx="145" cy="48" r="14" stroke-width="2"/>
+                    <ellipse cx="145" cy="48" rx="26" ry="7" transform="rotate(-18 145 48)" stroke-width="2"/>
+                    <!-- Зірки -->
+                    <path d="M92 34l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M180 120l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" stroke-width="1.6" stroke-linejoin="round"/>
+                    <path d="M24 145l2.5 5.5 5.5 2.5-5.5 2.5-2.5 5.5-2.5-5.5-5.5-2.5 5.5-2.5z" stroke-width="1.6" stroke-linejoin="round"/>
+                    <!-- Ракета -->
+                    <g transform="translate(88 122) rotate(35)">
+                        <path d="M0-18c6 6 8 14 8 22H-8c0-8 2-16 8-22z" stroke-width="2" stroke-linejoin="round"/>
+                        <circle cx="0" cy="-2" r="3" stroke-width="1.8"/>
+                        <path d="M-8 0l-5 8h5M8 0l5 8h-5M-4 4v6M4 4v6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                    <!-- Дрібні цятки -->
+                    <circle cx="62" cy="78" r="2.2" fill="currentColor" stroke="none"/>
+                    <circle cx="122" cy="95" r="1.8" fill="currentColor" stroke="none"/>
+                    <circle cx="164" cy="170" r="2.2" fill="currentColor" stroke="none"/>
+                    <circle cx="54" cy="176" r="1.8" fill="currentColor" stroke="none"/>
+                
+            </g>
+        </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="#182b3a"/>
+    <rect width="100%" height="100%" fill="url(#tgGrad0)"/>
+    <rect width="100%" height="100%" fill="url(#tgGrad1)"/>
+    <rect width="100%" height="100%" fill="url(#tgGrad2)"/>
+    <rect width="100%" height="100%" fill="url(#tgGrad3)"/>
+    <rect width="100%" height="100%" fill="url(#tgPattern)"/>
+</svg>

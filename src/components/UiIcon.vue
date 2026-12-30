@@ -67,6 +67,12 @@ const icons: Record<string, string> = {
     '<path d="M9 18V5l12-2v13"/><circle cx="7" cy="18" r="2"/><circle cx="19" cy="16" r="2"/>',
   bot:
     '<path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2"/><path d="M9 13h.01M15 13h.01"/><path d="M9 18h6"/>',
+  bg:
+    '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><path d="M21 15.5 16.5 11 9 18.5"/><path d="M3 16.5 6.5 13l2.5 2.5"/>',
+  shuffle:
+    '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+  copy:
+    '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
 
 }
 </script>

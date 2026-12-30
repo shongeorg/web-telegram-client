@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+    <defs>
+        <radialGradient id="tgGrad0" cx="18.0%" cy="18.0%" r="84%">
+            <stop offset="0%" stop-color="#111315" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#111315" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="tgGrad1" cx="82.0%" cy="20.0%" r="84%">
+            <stop offset="0%" stop-color="#1f2328" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#1f2328" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="tgGrad2" cx="22.0%" cy="84.0%" r="84%">
+            <stop offset="0%" stop-color="#343a40" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#343a40" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="tgGrad3" cx="84.0%" cy="82.0%" r="84%">
+            <stop offset="0%" stop-color="#212529" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#212529" stop-opacity="0"/>
+        </radialGradient>
+        <pattern id="tgPattern" width="200" height="200" patternUnits="userSpaceOnUse" patternTransform="rotate(0) scale(0.900)">
+            <g fill="none" stroke="#ffffff" color="#ffffff" stroke-opacity="0.18">
+                
+                    <!-- Чашка кави -->
+                    <path d="M26 42h30v14a14 14 0 0 1-14 14h-2a14 14 0 0 1-14-14V42zM56 46h6a6 6 0 0 1 0 12h-6M34 32c0-4 4-4 4-8M44 32c0-4 4-4 4-8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- Навушники -->
+                    <path d="M126 56v-8a18 18 0 0 1 36 0v8" stroke-width="2" stroke-linecap="round"/>
+                    <rect x="122" y="54" width="9" height="16" rx="4" stroke-width="2"/>
+                    <rect x="157" y="54" width="9" height="16" rx="4" stroke-width="2"/>
+                    <!-- Нота -->
+                    <path d="M96 96v26a6 6 0 1 1-4-5.6V102l18-5v21a6 6 0 1 1-4-5.6V93l-10 3z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- Пончик -->
+                    <circle cx="44" cy="148" r="18" stroke-width="2"/>
+                    <circle cx="44" cy="148" r="6" stroke-width="1.8"/>
+                    <circle cx="38" cy="138" r="1.5" fill="currentColor" stroke="none"/>
+                    <circle cx="52" cy="142" r="1.5" fill="currentColor" stroke="none"/>
+                    <circle cx="48" cy="158" r="1.5" fill="currentColor" stroke="none"/>
+                    <!-- Круасан / Кавове зерно -->
+                    <ellipse cx="148" cy="148" rx="14" ry="18" transform="rotate(30 148 148)" stroke-width="2"/>
+                    <path d="M140 135c6 8 6 18 16 26" stroke-width="1.8" stroke-linecap="round"/>
+                
+            </g>
+        </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="#111315"/>
+    <rect width="100%" height="100%" fill="url(#tgGrad0)"/>
+    <rect width="100%" height="100%" fill="url(#tgGrad1)"/>
+    <rect width="100%" height="100%" fill="url(#tgGrad2)"/>
+    <rect width="100%" height="100%" fill="url(#tgGrad3)"/>
+    <rect width="100%" height="100%" fill="url(#tgPattern)"/>
+</svg>
