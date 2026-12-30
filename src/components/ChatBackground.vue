@@ -52,7 +52,7 @@ const markup = computed(() =>
   </div>
 </template>
 
-<style scoped>
+<style>
 .chat-background {
   position: absolute;
   inset: 0;

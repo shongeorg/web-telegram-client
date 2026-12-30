@@ -971,6 +971,7 @@ onBeforeUnmount(() => {
 .chat-window {
   display: grid;
   grid-template-columns: 76px 340px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   width: 100%;
   max-width: 1680px;
   height: 100%;
